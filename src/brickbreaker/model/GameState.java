@@ -45,6 +45,7 @@ public class GameState {
 
     public void setFireBallNextHit(boolean active) { this.fireBallNextHit = active; }
     public boolean isFireBallActive() { return fireBallNextHit; }
+    // setFireBallNextHit(true): next brick hit will be destroyed instantly.
 
     public int getPanelWidth() { return PANEL_WIDTH; }
     public int getPanelHeight() { return PANEL_HEIGHT; }
@@ -91,6 +92,7 @@ public class GameState {
     }
 
     public boolean noBallsLeft() {
+        // True when there are no active balls in play.
         return balls.isEmpty();
     }
 
@@ -119,26 +121,29 @@ public class GameState {
     }
 
     private Ball createDefaultBall() {
+        // Create a single default ball positioned near the paddle with default velocity.
         return new Ball(
-                BALL_START_X,
-                BALL_START_Y,
-                BALL_DX,
-                BALL_DY,
-                BALL_RADIUS,
-                PANEL_WIDTH,
-                PANEL_HEIGHT,
-                random.nextInt()
+            BALL_START_X,
+            BALL_START_Y,
+            BALL_DX,
+            BALL_DY,
+            BALL_RADIUS,
+            PANEL_WIDTH,
+            PANEL_HEIGHT,
+            random.nextInt()
         );
     }
 
     public void spawnExtraBalls(int count) {
+        // Spawn `count` new balls at the position of the first ball (or default position).
         Ball first = balls.isEmpty() ? null : balls.get(0);
         int px = first != null ? first.getX() : BALL_START_X;
         int py = first != null ? first.getY() : BALL_START_Y;
         boolean fireBallActive = isFireBallActive();
-        setFireBallNextHit(false); // Only one fireball allowed after multiball
+        // After creating extra balls consume any one-shot fireball flag.
+        setFireBallNextHit(false);
         for (int i = 0; i < count; i++) {
-            int dx = (i % 2 == 0) ? -3 : 3;
+            int dx = (i % 2 == 0) ? -3 : 3; // alternate left and right initial horizontal speed
             Ball newBall = new Ball(
                 px,
                 py,
@@ -149,11 +154,7 @@ public class GameState {
                 PANEL_HEIGHT,
                 random.nextInt()
             );
-            // Only the first extra ball gets fireball effect if it was active
-            if (fireBallActive && i == 0) {
-                // You may need to add a fireball property to Ball if not present
-                // For now, fireball logic is handled in GamePanel
-            }
+            // Note: fireball visual/effect handled elsewhere; extra balls are just added here.
             balls.add(newBall);
         }
     }

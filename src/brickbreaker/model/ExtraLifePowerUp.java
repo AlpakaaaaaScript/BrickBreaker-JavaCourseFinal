@@ -2,7 +2,10 @@ package brickbreaker.model;
 
 import java.awt.Color;
 
-/** Power-up that adds one life. */
+/**
+ * Power-up that gives the player an extra life when collected.
+ * Change the display color or size below if you want a different look.
+ */
 public class ExtraLifePowerUp extends PowerUp {
     private static final int W = 24;
     private static final int H = 14;
@@ -14,6 +17,7 @@ public class ExtraLifePowerUp extends PowerUp {
 
     @Override
     public void apply(GameState state) {
+        // addLife(): increases the player's lives by one
         state.addLife();
     }
 }

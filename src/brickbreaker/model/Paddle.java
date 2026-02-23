@@ -26,30 +26,38 @@ public class Paddle implements Drawable {
     }
 
     public void moveLeft(int amount) {
+        // Move paddle left but keep it inside the left edge of the panel.
         x = Math.max(0, x - amount);
     }
 
     public void moveRight(int amount) {
+        // Move paddle right but don't go past the panel's right edge.
         x = Math.min(panelWidth - getCurrentWidth(), x + amount);
     }
 
     /** Returns current width (expanded if power-up active). */
     public int getCurrentWidth() {
+        // If the paddle is currently widened by a power-up, return the larger width.
         if (widenedUntil > 0 && System.currentTimeMillis() < widenedUntil) {
             return (int) (baseWidth * widenMultiplier);
         }
+        // Otherwise reset widen state and return the normal base width.
         widenMultiplier = 1.0;
         widenedUntil = 0;
         return baseWidth;
     }
 
     public void updateWidthFromPosition() {
+        // Synchronize `width` field with current power-up widened state.
         this.width = getCurrentWidth();
     }
 
     public void setWidenedUntil(long until) {
+        // Make the paddle wider until the given timestamp.
         this.widenedUntil = until;
-        this.widenMultiplier += 0.5;
+        // Increase width multiplier (stacking expands a bit more).
+        this.widenMultiplier += 2.5; //defualt 0.5
+        // Prevent the paddle from becoming wider than the panel.
         if (this.widenMultiplier * baseWidth > panelWidth) {
             this.widenMultiplier = (double) panelWidth / baseWidth;
         }
@@ -60,11 +68,13 @@ public class Paddle implements Drawable {
     }
 
     public int getPaddleExpandSecondsLeft() {
+        // Return how many seconds are left for the paddle-expand power-up.
         if (widenedUntil <= 0 || System.currentTimeMillis() >= widenedUntil) return 0;
         return (int) Math.ceil((widenedUntil - System.currentTimeMillis()) / 1000.0);
     }
 
     public Rectangle getBounds() {
+        // Update width first (in case power-up changed it), then return collision box.
         updateWidthFromPosition();
         return new Rectangle(x, y, width, height);
     }
@@ -78,6 +88,7 @@ public class Paddle implements Drawable {
 
     @Override
     public void draw(java.awt.Graphics2D g) {
+        // Draw paddle as a rounded rectangle; width may be larger when powered-up.
         updateWidthFromPosition();
         g.setColor(new java.awt.Color(50, 205, 50)); // lime green
         g.fillRoundRect(x, y, width, height, 4, 4);

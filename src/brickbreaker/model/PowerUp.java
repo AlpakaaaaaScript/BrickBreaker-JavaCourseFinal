@@ -1,14 +1,18 @@
 package brickbreaker.model;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.Color;
 
 /**
  * Abstract base for power-ups that fall and can be collected by the paddle.
  * Polymorphism: each subclass implements apply(GameState) differently.
  */
 public abstract class PowerUp implements Drawable {
+    // x,y: top-left position of the falling power-up
+    // width,height: size of the power-up box
+    // fallSpeed: how many pixels it moves down each frame
+    // panelHeight: used to tell when power-up fell off screen
     private int x;
     private int y;
     private final int width;
@@ -49,6 +53,7 @@ public abstract class PowerUp implements Drawable {
 
     @Override
     public void draw(Graphics2D g) {
+        // Simple colored rectangle for the power-up; can be replaced by an image.
         g.setColor(color);
         g.fillRect(x, y, width, height);
         g.setColor(Color.WHITE);

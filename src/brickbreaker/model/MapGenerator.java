@@ -37,9 +37,11 @@ public class MapGenerator {
     }
 
     private void generate(int levelIndex) {
+        // Clear any previous layout and create a new randomized layout.
         bricks.clear();
         walls.clear();
 
+        // Decide which cells will have power-up bricks (a few per level).
         int totalCells = rows * cols;
         int powerUpCount = Math.max(2, totalCells / 5);
         List<Integer> indices = new ArrayList<>();
@@ -50,6 +52,7 @@ public class MapGenerator {
             powerUpIndices.add(indices.get(p));
         }
 
+        // Fill the grid row-by-row: choose Normal, Hard or PowerUp bricks.
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 int brickX = j * brickWidth + PADDING_LEFT;
@@ -57,15 +60,18 @@ public class MapGenerator {
                 int idx = i * cols + j;
                 boolean isPowerUpCell = powerUpIndices.contains(idx);
                 if (isPowerUpCell) {
+                    // Special brick that drops a power-up when destroyed
                     bricks.add(new PowerUpBrick(brickX, brickY, brickWidth, brickHeight));
                 } else if (RAND.nextBoolean()) {
+                    // Hard brick: two hits to destroy
                     bricks.add(new HardBrick(brickX, brickY, brickWidth, brickHeight, false));
                 } else {
+                    // Normal brick: one hit to destroy
                     bricks.add(new NormalBrick(brickX, brickY, brickWidth, brickHeight, false));
                 }
             }
         }
-        // Walls are only added to walls list, not bricks
+        // Add indestructible walls that make navigation trickier for later levels
         generateWalls(levelIndex);
     }
 
@@ -98,8 +104,8 @@ public class MapGenerator {
             }
         }
 
-        // Remove any bricks that overlap walls so walls are fully visible and
-        // not treated as destructible bricks.
+        // If any bricks overlap the wall positions remove them so walls are
+        // drawn as solid indestructible blocks instead of bricks.
         for (Wall w : walls) {
             java.util.Iterator<Brick> it = bricks.iterator();
             while (it.hasNext()) {

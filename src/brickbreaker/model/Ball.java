@@ -31,15 +31,18 @@ public class Ball implements Drawable {
     }
 
     public void move() {
+        // Move the ball by its velocity. Called every game tick.
         x += dx;
         y += dy;
     }
 
     public void reverseX() {
+        // Flip horizontal direction when hitting a vertical surface.
         this.dx = -dx;
     }
 
     public void reverseY() {
+        // Flip vertical direction when hitting a horizontal surface.
         this.dy = -dy;
     }
 
@@ -61,11 +64,13 @@ public class Ball implements Drawable {
     public void setSkinId(int skinId) { this.skinId = skinId; }
 
     public boolean isBelowPanel() {
+        // True when the ball has fallen below the bottom of the game panel.
         return y > panelHeight;
     }
 
     /** Draw with optional fire effect (orange glow). */
     public void draw(java.awt.Graphics2D g, boolean fireBall) {
+        // Draw the ball. If `fireBall` is true show an orange glow.
         if (fireBall) {
             g.setColor(new java.awt.Color(255, 180, 50));
             g.fillOval(x - 2, y - 2, radius * 2 + 4, radius * 2 + 4);

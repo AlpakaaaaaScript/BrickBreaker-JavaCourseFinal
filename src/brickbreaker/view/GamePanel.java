@@ -64,6 +64,9 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
 
+        // Draw background and level elements (walls + bricks)
+        // This method only draws; it does not update game state.
+
         int w = state.getPanelWidth();
         int h = state.getPanelHeight();
 
@@ -127,6 +130,8 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
             }
         }
 
+        // Overlay messages (level complete / game over) are drawn above all game objects
+
         if (state.isLevelWon()) {
             g2.setColor(new Color(100, 255, 130));
             g2.setFont(new Font("Arial", Font.BOLD, 28));
@@ -161,6 +166,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         timer.start();
+        // Main game loop tick: if not playing just repaint to show menu/overlay
         if (!play) {
             repaint();
             return;
@@ -176,13 +182,16 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
             return;
         }
 
+        // Update paddle size (in case a power-up changed it) and prepare for collision checks
         Paddle paddle = state.getPaddle();
         if (paddle != null) paddle.updateWidthFromPosition();
 
         for (Ball ball : state.getBalls()) {
+            // Move each ball by its velocity
             ball.move();
 
             Rectangle ballRect = ball.getBounds();
+            // Ball <-> paddle collision: reflect Y; if hit near edges also flip X.
             if (ballRect.intersects(paddle.getBounds())) {
                 ball.reverseY();
                 int bx = ball.getX() + ball.getRadius();
@@ -199,6 +208,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
             if (ball.getX() + ball.getRadius() * 2 > state.getPanelWidth() - 4) ball.reverseX();
             if (ball.getY() < 4) ball.reverseY();
 
+            // Check collision with indestructible walls and reflect accordingly
             boolean hitWall = false;
             if (state.getMap() != null) {
                 for (Wall wall : state.getMap().getWalls()) {
@@ -231,6 +241,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
             }
             if (hitWall) continue;
 
+            // Check collision with each brick: handle hit logic, scoring, and power-up spawn
             if (state.getMap() != null) {
                 for (Brick brick : state.getMap().getBricks()) {
                     if (brick.isDestroyed()) continue;
@@ -239,18 +250,22 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
                         boolean fireOneShot = state.isFireBallActive();
                         boolean destroyed;
                         if (fireOneShot) {
+                            // Fireball: explode center and nearby bricks
                             explodeBricks(brick);
-                            state.setFireBallNextHit(false); // one-time consumed
+                            state.setFireBallNextHit(false); // consume one-shot
                             destroyed = true;
                         } else {
+                            // Normal hit: reduce health; if destroyed, add score
                             destroyed = brick.hit();
                             if (destroyed) state.addScore(SCORE_PER_BRICK);
                             else state.addScore(SCORE_PER_HARD_HIT);
+                            // If destroyed and brick is configured to drop a power-up, spawn one
                             if (destroyed && brick.dropsPowerUp()) {
                                 PowerUp pu = PowerUpFactory.createRandom(brick.getCenterX(), brick.getCenterY(), state.getPanelHeight());
                                 state.addFallingPowerUp(pu);
                             }
                         }
+                        // Reflect ball depending on which side it hit
                         if (ball.getX() + ball.getRadius() * 2 - 1 <= brickRect.x || ball.getX() + 1 >= brickRect.x + brickRect.width) {
                             ball.reverseX();
                         } else {
@@ -262,6 +277,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
             }
         }
 
+        // Update falling power-ups: move them down, remove if missed, or apply if collected
         for (Iterator<PowerUp> it = state.getFallingPowerUps().iterator(); it.hasNext(); ) {
             PowerUp pu = it.next();
             pu.update();
@@ -270,6 +286,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
                 continue;
             }
             if (paddle != null && pu.getBounds().intersects(paddle.getBounds())) {
+                // When paddle catches power-up, apply its effect to game state
                 pu.apply(state);
                 it.remove();
             }
@@ -296,6 +313,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
+        // Keyboard controls: left/right to move, Enter to start/continue, etc.
         if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
             if (state.getPaddle() != null) state.getPaddle().moveRight(PADDLE_MOVE);
             play = true;
@@ -306,14 +324,17 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
         }
         if (e.getKeyCode() == KeyEvent.VK_ENTER) {
             if (state.isGameOver()) {
+                // Restart whole game from game over
                 state.fullRestart();
                 play = true;
             } else if (state.isLevelWon()) {
+                // Advance to next level
                 state.nextLevel();
                 state.loadLevel();
                 state.setLevelWon(false);
                 play = true;
             } else if (!play && !state.isGameOver() && !state.isLevelWon()) {
+                // Resume a paused or pre-started game
                 play = true;
             }
         }
