@@ -1,0 +1,63 @@
+# Build directories
+/out/
+/build/
+.gradle/
+
+# Gradle wrapper
+gradle/wrapper/gradle-wrapper.jar
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# IntelliJ
+*.iml
+.idea/
+
+# VS Code
+.vscode/
+
+# Binary class files
+*.class
+
+# Packaging
+*.jar
+*.war
+*.ear
+
+# Logs and temp
+*.log
+tmp/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Distribution
+dist/
+
+# Generated resources
+build/
+
+# Local env
+local.properties
+
+# IDE specific
+*.ipr
+*.iws
+
+# Assets or user files
+*.keystore
+
+# Ignore output of the IDE / Java compilers
+out/
+
+# Keep track of Gradle caches
+.gradle/
+
+# Ignore user-specific files
+*.swp
+*~
